@@ -1,0 +1,203 @@
+﻿@inherits LayoutComponentBase
+@inject Blazored.LocalStorage.ILocalStorageService LocalStorage
+@inject NavigationManager Navigation
+@if (_userRole == "Administrator" || _userRole == "Technician")
+{
+    <a href="/settings">⚙️ Настройки</a>
+}
+<style>
+    .navbar {
+        background: rgba(15, 23, 42, 0.95);
+        backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(99, 102, 241, 0.3);
+        padding: 12px 32px;
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #818cf8;
+    }
+
+    .logo-icon {
+        font-size: 28px;
+    }
+
+    .nav-links {
+        display: flex;
+        gap: 25px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+        .nav-links a {
+            color: #94a3b8;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+            .nav-links a:hover {
+                color: #818cf8;
+            }
+
+    .user-section {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .user-name {
+        color: #e2e8f0;
+        font-size: 14px;
+        font-weight: 500;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 2px 12px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .role-admin {
+        background: #ef4444;
+        color: white;
+    }
+
+    .role-technician {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .role-pilot {
+        background: #3b82f6;
+        color: white;
+    }
+
+    .logout-btn {
+        background: none;
+        border: 1px solid #ef4444;
+        color: #ef4444;
+        padding: 4px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s;
+    }
+
+        .logout-btn:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+    .main-content {
+        min-height: calc(100vh - 150px);
+        padding: 20px;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .footer {
+        text-align: center;
+        padding: 20px;
+        color: #64748b;
+        border-top: 1px solid rgba(255,255,255,0.05);
+        font-size: 13px;
+    }
+
+        .footer span {
+            color: #818cf8;
+        }
+</style>
+
+<div class="navbar">
+    <div class="logo">
+        <span class="logo-icon">🚁</span>
+        <span>UAV Telemetry</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="/">🏠 Главная</a>
+        <a href="/live">📡 Live телеметрия</a>
+        <a href="/sessions">📊 История сессий</a>
+
+        @if (!string.IsNullOrEmpty(_userName))
+        {
+            <div class="user-section">
+                <span class="user-name">👤 @_userName</span>
+                <span class="role-badge @_roleClass">@_userRole</span>
+                <button class="logout-btn" @onclick="Logout">Выход</button>
+            </div>
+        }
+        else
+        {
+            <a href="/login">🔐 Вход</a>
+        }
+    </div>
+</div>
+
+<div class="main-content">
+    @Body
+</div>
+
+<div class="footer">
+    <p>© 2025 <span>UAV Telemetry System</span> | Мониторинг БПЛА в реальном времени</p>
+</div>
+
+@code {
+    private string _userName = "";
+    private string _userRole = "";
+    private string _roleClass = "";
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUserData();
+    }
+
+    private async Task LoadUserData()
+    {
+        try
+        {
+            _userName = await LocalStorage.GetItemAsync<string>("user_name") ?? "";
+            _userRole = await LocalStorage.GetItemAsync<string>("user_role") ?? "";
+
+            _roleClass = _userRole?.ToLower() switch
+            {
+                "administrator" => "role-admin",
+                "technician" => "role-technician",
+                "pilot" => "role-pilot",
+                _ => ""
+            };
+        }
+        catch { }
+    }
+
+    private async Task Logout()
+    {
+        await LocalStorage.RemoveItemAsync("access_token");
+        await LocalStorage.RemoveItemAsync("user_role");
+        await LocalStorage.RemoveItemAsync("user_name");
+        _userName = "";
+        _userRole = "";
+        Navigation.NavigateTo("/login", true);
+    }
+}

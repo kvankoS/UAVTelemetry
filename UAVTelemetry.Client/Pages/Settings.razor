@@ -1,0 +1,254 @@
+﻿@page "/settings"
+@using System.Net.Http.Json
+@using Microsoft.AspNetCore.Authorization
+@attribute [Authorize(Roles = "Administrator,Technician")]
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<style>
+    .settings-container {
+        max-width: 800px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    .settings-card {
+        background: #1e293b;
+        border-radius: 24px;
+        padding: 30px;
+        border: 1px solid #334155;
+    }
+    .settings-title {
+        color: #f0f0f0;
+        font-size: 28px;
+        margin-bottom: 30px;
+        border-bottom: 2px solid #6366f1;
+        padding-bottom: 15px;
+    }
+    .form-group {
+        margin-bottom: 20px;
+    }
+    .form-group label {
+        display: block;
+        color: #cbd5e1;
+        margin-bottom: 8px;
+        font-weight: 500;
+    }
+    .form-group input, .form-group select {
+        width: 100%;
+        padding: 12px;
+        border-radius: 8px;
+        border: 1px solid #334155;
+        background: #0f172a;
+        color: white;
+        font-size: 16px;
+    }
+    .form-group .checkbox-label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+    .form-group .checkbox-label input {
+        width: auto;
+        padding: 0;
+    }
+    .btn-save {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 40px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 16px;
+        transition: all 0.3s;
+        margin-right: 10px;
+    }
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+    }
+    .btn-test {
+        background: #2a2a3e;
+        border: 1px solid #334155;
+        color: white;
+        padding: 12px 30px;
+        border-radius: 40px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 16px;
+    }
+    .btn-test:hover {
+        background: #334155;
+    }
+    .status-badge {
+        display: inline-block;
+        padding: 4px 16px;
+        border-radius: 20px;
+        font-weight: 500;
+        font-size: 14px;
+        margin-top: 10px;
+    }
+    .status-connected {
+        background: rgba(16, 185, 129, 0.2);
+        color: #10b981;
+    }
+    .status-disconnected {
+        background: rgba(239, 68, 68, 0.2);
+        color: #ef4444;
+    }
+    .message {
+        padding: 15px;
+        border-radius: 8px;
+        margin-top: 20px;
+    }
+    .message-success {
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid #10b981;
+        color: #10b981;
+    }
+    .message-error {
+        background: rgba(239, 68, 68, 0.1);
+        border: 1px solid #ef4444;
+        color: #ef4444;
+    }
+</style>
+
+<div class="settings-container">
+    <div class="settings-card">
+        <h2 class="settings-title">⚙️ Настройки COM-порта</h2>
+
+        <div class="form-group">
+            <label>Порт</label>
+            <select @bind="_selectedPort">
+                @foreach (var port in _availablePorts)
+                {
+                    <option value="@port">@port</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Скорость (бод)</label>
+            <select @bind="_selectedBaudRate">
+                @foreach (var rate in _baudRates)
+                {
+                    <option value="@rate">@rate</option>
+                }
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label class="checkbox-label">
+                <input type="checkbox" @bind="_autoConnect" />
+                Автоматическое подключение при запуске
+            </label>
+        </div>
+
+        <div style="margin-top: 20px;">
+            <button class="btn-save" @onclick="SaveSettings">💾 Сохранить</button>
+            <button class="btn-test" @onclick="TestConnection">🔌 Проверить подключение</button>
+        </div>
+
+        @if (!string.IsNullOrEmpty(_statusMessage))
+        {
+            <div class="message @(_isSuccess ? "message-success" : "message-error")">
+                @_statusMessage
+            </div>
+        }
+
+        <div style="margin-top: 20px;">
+            <span class="status-badge @(_isConnected ? "status-connected" : "status-disconnected")">
+                @(_isConnected ? "🟢 Подключено" : "🔴 Отключено")
+            </span>
+        </div>
+    </div>
+</div>
+
+@code {
+    private List<string> _availablePorts = new() { "SIMULATOR", "COM1", "COM2", "COM3", "COM4" };
+    private List<int> _baudRates = new() { 9600, 19200, 38400, 57600, 115200, 400000, 921600 };
+    private string _selectedPort = "SIMULATOR";
+    private int _selectedBaudRate = 400000;
+    private bool _autoConnect = true;
+    private string _statusMessage = "";
+    private bool _isSuccess = false;
+    private bool _isConnected = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSettings();
+    }
+
+    private async Task LoadSettings()
+    {
+        try
+        {
+            var config = await Http.GetFromJsonAsync<PortConfigDto>("api/ports/current");
+            if (config != null)
+            {
+                _selectedPort = config.PortName ?? "SIMULATOR";
+                _selectedBaudRate = config.BaudRate;
+                _autoConnect = config.AutoConnect;
+            }
+        }
+        catch { }
+    }
+
+    private async Task SaveSettings()
+    {
+        try
+        {
+            var config = new { PortName = _selectedPort, BaudRate = _selectedBaudRate, AutoConnect = _autoConnect };
+            var response = await Http.PutAsJsonAsync("api/ports/current", config);
+            if (response.IsSuccessStatusCode)
+            {
+                _statusMessage = "✅ Настройки сохранены!";
+                _isSuccess = true;
+            }
+            else
+            {
+                _statusMessage = "❌ Ошибка сохранения";
+                _isSuccess = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            _statusMessage = $"❌ Ошибка: {ex.Message}";
+            _isSuccess = false;
+        }
+    }
+
+    private async Task TestConnection()
+    {
+        try
+        {
+            var response = await Http.PostAsync($"api/ports/connect?portName={_selectedPort}&baudRate={_selectedBaudRate}", null);
+            if (response.IsSuccessStatusCode)
+            {
+                _isConnected = true;
+                _statusMessage = $"✅ Подключено к {_selectedPort}";
+                _isSuccess = true;
+            }
+            else
+            {
+                _isConnected = false;
+                _statusMessage = $"❌ Не удалось подключиться к {_selectedPort}";
+                _isSuccess = false;
+            }
+        }
+        catch (Exception ex)
+        {
+            _isConnected = false;
+            _statusMessage = $"❌ Ошибка: {ex.Message}";
+            _isSuccess = false;
+        }
+    }
+
+    public class PortConfigDto
+    {
+        public string PortName { get; set; } = "";
+        public int BaudRate { get; set; }
+        public bool AutoConnect { get; set; }
+    }
+}

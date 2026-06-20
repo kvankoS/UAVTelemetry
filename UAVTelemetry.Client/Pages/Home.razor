@@ -1,0 +1,148 @@
+﻿@page "/"
+@inject NavigationManager Navigation
+
+<style>
+    /* Hero секция */
+    .hero {
+        text-align: center;
+        padding: 60px 20px;
+        background: linear-gradient(135deg, #667eea20, #764ba220);
+        border-radius: 30px;
+        margin-bottom: 50px;
+    }
+    .hero-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+    }
+    .hero-title {
+        font-size: 42px;
+        font-weight: bold;
+        color: #818cf8;
+        margin-bottom: 15px;
+    }
+    .hero-subtitle {
+        font-size: 18px;
+        color: #94a3b8;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+    
+    /* Карточки функций */
+    .features-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 30px;
+        margin-bottom: 50px;
+    }
+    .feature-card {
+        background: rgba(30, 41, 59, 0.7);
+        backdrop-filter: blur(10px);
+        border: 1px solid #6366f1;
+        border-radius: 24px;
+        padding: 32px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    .feature-card:hover {
+        transform: translateY(-5px);
+        border-color: #818cf8;
+        box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+    .feature-icon {
+        font-size: 48px;
+        margin-bottom: 16px;
+    }
+    .feature-title {
+        font-size: 22px;
+        font-weight: bold;
+        color: white;
+        margin-bottom: 10px;
+    }
+    .feature-desc {
+        color: #94a3b8;
+        margin-bottom: 20px;
+    }
+    .btn-feature {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        color: white;
+        padding: 8px 24px;
+        border-radius: 40px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+    .btn-feature:hover {
+        background: linear-gradient(135deg, #818cf8, #6366f1);
+        transform: translateY(-2px);
+    }
+    
+    /* Статистика */
+    .stats-grid {
+        display: flex;
+        justify-content: center;
+        gap: 40px;
+        flex-wrap: wrap;
+        margin-top: 40px;
+    }
+    .stat-card {
+        background: rgba(30, 41, 59, 0.5);
+        border-radius: 20px;
+        padding: 20px 40px;
+        text-align: center;
+        min-width: 150px;
+    }
+    .stat-number {
+        font-size: 32px;
+        font-weight: bold;
+        color: #818cf8;
+    }
+    .stat-label {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-top: 5px;
+    }
+</style>
+
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <!-- Hero секция -->
+    <div class="hero">
+        <div class="hero-icon">🚁</div>
+        <h1 class="hero-title">UAV Telemetry System</h1>
+        <p class="hero-subtitle">Профессиональная система мониторинга БПЛА в реальном времени</p>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">24/7</div>
+                <div class="stat-label">Мониторинг</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">Real-time</div>
+                <div class="stat-label">Реальное время</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">WebSocket</div>
+                <div class="stat-label">Мгновенные обновления</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Карточки функций -->
+    <div class="features-grid">
+        <div class="feature-card" onclick="window.location.href='/live'">
+            <div class="feature-icon">📡</div>
+            <div class="feature-title">Live телеметрия</div>
+            <div class="feature-desc">Высота, скорость, напряжение, качество сигнала в реальном времени</div>
+            <div class="btn-feature">Перейти →</div>
+        </div>
+
+        <div class="feature-card" onclick="window.location.href='/sessions'">
+            <div class="feature-icon">📊</div>
+            <div class="feature-title">История сессий</div>
+            <div class="feature-desc">Просмотр и анализ всех сохранённых полётов</div>
+            <div class="btn-feature">Перейти →</div>
+        </div>
+    </div>
+</div>

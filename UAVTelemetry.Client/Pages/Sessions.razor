@@ -1,0 +1,176 @@
+﻿@page "/sessions"
+@using System.Net.Http.Json
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<style>
+    .page-header {
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #6366f1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .page-title {
+        font-size: 28px;
+        color: white;
+    }
+
+    .page-subtitle {
+        color: #94a3b8;
+    }
+
+    .refresh-btn {
+        background: linear-gradient(135deg, #6366f1, #4f46e5);
+        border: none;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 40px;
+        cursor: pointer;
+    }
+
+    .sessions-table {
+        background: #1e293b;
+        border-radius: 16px;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    th {
+        background: #0f172a;
+        color: #818cf8;
+        padding: 15px;
+        text-align: left;
+    }
+
+    td {
+        color: #e2e8f0;
+        padding: 12px 15px;
+        border-bottom: 1px solid #334155;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px;
+        background: #1e293b;
+        border-radius: 16px;
+    }
+
+    .active-session {
+        color: #10b981;
+        font-weight: bold;
+    }
+</style>
+
+<div style="max-width: 1200px; margin: 0 auto; padding: 20px;">
+    <div class="page-header">
+        <div>
+            <h1 class="page-title">📊 История сессий</h1>
+            <p class="page-subtitle">Сохранённые полёты и записи телеметрии</p>
+        </div>
+        <button class="refresh-btn" @onclick="LoadSessions">🔄 Обновить</button>
+    </div>
+
+    @if (_sessions == null)
+    {
+        <div class="empty-state">Загрузка...</div>
+    }
+    else if (_sessions.Count == 0)
+    {
+        <div class="empty-state">
+            <div style="font-size: 48px; margin-bottom: 20px;">📭</div>
+            <h3 style="color: white;">Нет сохранённых сессий</h3>
+            <p style="color: #94a3b8;">Перейдите в Live телеметрию и нажмите "Начать запись"</p>
+            <button class="refresh-btn" style="margin-top: 20px;" onclick="window.location.href='/live'">📡 Перейти к Live</button>
+        </div>
+    }
+    else
+    {
+        <div class="sessions-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Начало</th>
+                        <th>Окончание</th>
+                        <th>Длительность</th>
+                        <th>Записей</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var session in _sessions)
+                    {
+                        <tr>
+                            <td>@session.Name</td>
+                            <td>@session.StartedAt.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")</td>
+                            <td>
+                                @if (session.EndedAt.HasValue)
+                                {
+                                    @session.EndedAt.Value.ToLocalTime().ToString("dd.MM.yyyy HH:mm:ss")
+                                }
+                                else
+                                {
+                                    <span class="active-session">Активна</span>
+                                }
+                            </td>
+                            <td>@GetDuration(session)</td>
+                            <td>@session.SampleCount записей</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private List<SessionDto> _sessions = new();
+    
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadSessions();
+    }
+    
+    private async Task LoadSessions()
+    {
+        try
+        {
+            _sessions = await Http.GetFromJsonAsync<List<SessionDto>>("api/Sessions") ?? new();
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Ошибка: {ex.Message}");
+        }
+    }
+    
+    private string GetDuration(SessionDto session)
+    {
+        var end = session.EndedAt ?? DateTime.UtcNow;
+        var duration = end - session.StartedAt;
+        
+        if (duration.TotalMinutes < 1)
+            return $"{duration.Seconds} сек";
+        else if (duration.TotalHours < 1)
+            return $"{duration.Minutes} мин {duration.Seconds} сек";
+        else
+            return $"{duration.Hours} ч {duration.Minutes} мин";
+    }
+    
+    public class SessionDto
+    {
+        public Guid Id { get; set; }
+        public string Name { get; set; } = "";
+        public DateTime StartedAt { get; set; }
+        public DateTime? EndedAt { get; set; }
+        public int SampleCount { get; set; }
+    }
+}

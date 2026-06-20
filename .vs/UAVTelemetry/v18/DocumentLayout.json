@@ -1,0 +1,37 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "C:\\Users\\User\\Desktop\\Diplom3-main\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{7182E2F7-D8CD-4FD2-8669-E0670826D6EE}|UAVTelemetry.Client\\UAVTelemetry.Client.csproj|c:\\users\\user\\desktop\\diplom3-main\\uavtelemetry.client\\wwwroot\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{7182E2F7-D8CD-4FD2-8669-E0670826D6EE}|UAVTelemetry.Client\\UAVTelemetry.Client.csproj|solutionrelative:uavtelemetry.client\\wwwroot\\index.html||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 1,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedHeight": 200,
+          "SelectedChildIndex": 0,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "index.html",
+              "DocumentMoniker": "C:\\Users\\User\\Desktop\\Diplom3-main\\UAVTelemetry.Client\\wwwroot\\index.html",
+              "RelativeDocumentMoniker": "UAVTelemetry.Client\\wwwroot\\index.html",
+              "ToolTip": "C:\\Users\\User\\Desktop\\Diplom3-main\\UAVTelemetry.Client\\wwwroot\\index.html",
+              "RelativeToolTip": "UAVTelemetry.Client\\wwwroot\\index.html",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABUAAAAHAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.001512|",
+              "WhenOpened": "2026-06-09T09:15:55.285Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

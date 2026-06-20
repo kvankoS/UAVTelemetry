@@ -1,0 +1,57 @@
+﻿@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+
+<div id="@MapId" style="height: 400px; width: 100%; border-radius: 15px; z-index: 1;"></div>
+
+@code {
+    [Parameter] public string MapId { get; set; } = "gps-map";
+    [Parameter] public double Latitude { get; set; } = 56.8389;
+    [Parameter] public double Longitude { get; set; } = 60.6057;
+    [Parameter] public int Zoom { get; set; } = 15;
+    [Parameter] public bool AutoTrack { get; set; } = true;
+    
+    private bool _isInitialized = false;
+    private double _lastLat = 0;
+    private double _lastLon = 0;
+    
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitMap();
+            _isInitialized = true;
+            _lastLat = Latitude;
+            _lastLon = Longitude;
+        }
+        else if (_isInitialized && AutoTrack)
+        {
+            if (Math.Abs(Latitude - _lastLat) > 0.00001 || Math.Abs(Longitude - _lastLon) > 0.00001)
+            {
+                await UpdateMarker(Latitude, Longitude);
+                await AddTrackPoint(Latitude, Longitude);
+                _lastLat = Latitude;
+                _lastLon = Longitude;
+            }
+        }
+    }
+    
+    private async Task InitMap()
+    {
+        await JSRuntime.InvokeVoidAsync("initMap", MapId, Latitude, Longitude, Zoom);
+    }
+    
+    private async Task UpdateMarker(double lat, double lon)
+    {
+        await JSRuntime.InvokeVoidAsync("updateMarker", lat, lon);
+    }
+    
+    private async Task AddTrackPoint(double lat, double lon)
+    {
+        await JSRuntime.InvokeVoidAsync("addTrackPoint", lat, lon);
+    }
+    
+    public async Task ClearTrack()
+    {
+        await JSRuntime.InvokeVoidAsync("clearTrack");
+    }
+}
